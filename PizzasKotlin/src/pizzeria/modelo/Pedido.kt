@@ -1,53 +1,76 @@
 package pizzeria.modelo
 
+import java.time.LocalDate
 import pizzeria.servicio.calcularTotalesPedido
-import pizzeria.util.ESTADO_EN_CAMINO
-import pizzeria.util.ESTADO_LISTO
-import pizzeria.util.ESTADO_PREPARACION
 
 class TotalesPedido(
     val subtotal: Double,
-    val descuento: Double,
+    val descuentoCantidad: Double,
+    val descuentoPromocion: Double,
     val impuestos: Double,
     val totalPedido: Double
-)
+) {
+    val descuento: Double = descuentoCantidad + descuentoPromocion
+}
 
 class Pedido(
     val id: Int,
     val cliente: Cliente,
-    val lineas: List<LineaPedido>,
-    val repartidor: Repartidor
+    val lineas: MutableList<LineaPedido>,
+    val repartidor: Repartidor,
+    val fecha: LocalDate
 ) {
-    var estado: String = ESTADO_PREPARACION
+    var estado: EstadoPedido = EstadoPedido.EN_PREPARACION
         private set
 
-    val productos: List<Producto> = lineas.map { it.producto }
-    val ingredientesDistintos: Set<String> = productos
-        .flatMap { it.ingredientesRequeridos() }
-        .toSet()
-    val totales: TotalesPedido = calcularTotalesPedido(lineas)
+    val ingredientesDistintos: Set<String>
+        get() = lineas.flatMap { it.producto.ingredientesRequeridos() }.toSet()
 
-    fun calcularTotal(): TotalesPedido = totales
+    fun calcularTotal(): TotalesPedido = calcularTotalesPedido(lineas, fecha)
 
-    fun cambiarEstado(nuevoEstado: String): String {
+    operator fun plus(otro: Pedido): Pedido {
+        val combinadas = mutableListOf<LineaPedido>()
+        combinadas.addAll(lineas)
+        combinadas.addAll(otro.lineas)
+        return Pedido(id, cliente, combinadas, repartidor, fecha)
+    }
+
+    fun copiarConId(nuevoId: Int): Pedido {
+        return Pedido(nuevoId, cliente, lineas.toMutableList(), repartidor, fecha)
+    }
+
+    operator fun component1(): Cliente = cliente
+
+    operator fun component2(): List<Producto> = lineas.map { it.producto }
+
+    operator fun component3(): Double = calcularTotal().totalPedido
+
+    fun cambiarEstado(nuevoEstado: EstadoPedido): String {
         return when (estado) {
-            ESTADO_PREPARACION -> {
-                if (nuevoEstado == ESTADO_LISTO) {
+            EstadoPedido.EN_PREPARACION -> {
+                if (nuevoEstado == EstadoPedido.LISTO) {
                     estado = nuevoEstado
-                    "El pedido $id cambió a $estado."
+                    "El pedido $id cambió a ${estado.texto}."
                 } else {
-                    "Transición no permitida. Desde $estado solo puede pasar a $ESTADO_LISTO."
+                    "Transición no permitida. Desde ${estado.texto} solo puede pasar a ${EstadoPedido.LISTO.texto}."
                 }
             }
-            ESTADO_LISTO -> {
-                if (nuevoEstado == ESTADO_EN_CAMINO) {
+            EstadoPedido.LISTO -> {
+                if (nuevoEstado == EstadoPedido.EN_CAMINO) {
                     estado = nuevoEstado
-                    "El pedido $id cambió a $estado."
+                    "El pedido $id cambió a ${estado.texto}."
                 } else {
-                    "Transición no permitida. Desde $estado solo puede pasar a $ESTADO_EN_CAMINO."
+                    "Transición no permitida. Desde ${estado.texto} solo puede pasar a ${EstadoPedido.EN_CAMINO.texto}."
                 }
             }
-            else -> "El pedido ya está $estado y no admite otro cambio."
+            EstadoPedido.EN_CAMINO -> {
+                "El pedido ya está ${estado.texto} y no admite otro cambio."
+            }
         }
     }
 }
+
+class LineaPedido(
+    val producto: Producto,
+    val cantidad: Int
+)
