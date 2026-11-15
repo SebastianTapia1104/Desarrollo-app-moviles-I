@@ -2,12 +2,12 @@
 
 Aplicación Android que abre con un saludo y muestra un pedido ya calculado. No hay menú ni formularios: al iniciar, la pantalla arma un cliente, una pizza y un total, y los escribe en texto.
 
-El proyecto está dentro de `Exp2_S4_Sebastian_Tapia.zip`, en la carpeta `PizzeriaApp`. Las imágenes de `capturas/` son esa misma pantalla corriendo en un emulador.
+El código está en la carpeta `PizzeriaApp`, junto a este archivo. El mismo proyecto también va empaquetado en `Exp2_S4_Sebastian_Tapia.zip`. Las imágenes de `capturas/` son esa misma pantalla corriendo en un emulador.
 
 ## Cómo verla
 
-1. Descomprime el zip.
-2. Abre la carpeta `PizzeriaApp` con Android Studio y espera a que Gradle termine de sincronizar.
+1. Abre la carpeta `PizzeriaApp` con Android Studio. Si solo tienes el archivo comprimido, descomprímelo y abre esa carpeta.
+2. Espera a que Gradle termine de sincronizar.
 3. En Device Manager usa un emulador con Android 7.0 (API 24) o superior. La captura de este repositorio se hizo en un Pixel 4.
 4. Pulsa Run. La actividad que se abre es `MainActivity`.
 
